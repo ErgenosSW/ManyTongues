@@ -3,10 +3,10 @@ Mock = {frames={},messages={},wire={},events={},time=100,restricted=false,locale
 local M=Mock
 M.client=os.getenv('TONGUES_CLIENT') or 'retail'
 assert(M.client=='retail' or M.client=='forever', 'Unknown client profile')
-M.interface=M.client=='forever' and 16001 or 120105
+M.interface=M.client=='forever' and 16001 or 120107
 function GetBuildInfo()
-    if M.client=='forever' then return '1.60.1','71037','Nov 20 2026',16001 end
-    return '12.1.5','70575','Oct 13 2026',120105
+    if M.client=='forever' then return '1.60.1','71427','Dec 2026',16001 end
+    return '12.1.7','71423','Dec 2026',120107
 end
 local methods={}
 function methods:SetScript(event, fn) self.scripts[event]=fn end

@@ -59,6 +59,12 @@ function T:Resolve(values, text)
     for key in pairs(values) do if key:lower() == text:lower() then return key end end
 end
 
+local function markupToken(tail)
+    return tail:match("^(|H.-|h.-|h)") or tail:match("^(|T.-|t)")
+        or tail:match("^(|A.-|a)") or tail:match("^(|c%x%x%x%x%x%x%x%x)")
+        or tail:match("^(|r)") or tail:match("^(||)") or "|"
+end
+
 -- Keep links, textures and markup intact; transform only ordinary text.
 function T.MapText(text, transform)
     local output, position = {}, 1
@@ -67,12 +73,48 @@ function T.MapText(text, transform)
         if not start then output[#output + 1] = transform(text:sub(position)); break end
         if start > position then output[#output + 1] = transform(text:sub(position, start - 1)) end
         local tail = text:sub(start)
-        local token = tail:match("^(|H.-|h.-|h)") or tail:match("^(|T.-|t)")
-            or tail:match("^(|A.-|a)") or tail:match("^(|c%x%x%x%x%x%x%x%x)")
-            or tail:match("^(|r)") or tail:match("^(||)") or "|"
+        local token = markupToken(tail)
         output[#output + 1] = token
         position = start + #token
     end
+    return table.concat(output)
+end
+
+-- Balanced star runs describe actions, not spoken words. Read delimiters outside
+-- markup so stars in a link label or texture path cannot open or close an action.
+function T.MapSpeech(text, transform)
+    local markers, position = {}, 1
+    while position <= #text do
+        local first = text:find("[*|]",position)
+        if not first then break end
+        if text:sub(first,first) == "|" then
+            position = first + #markupToken(text:sub(first))
+        else
+            local _, last = text:find("%*+",first)
+            markers[#markers+1] = {first=first,last=last,length=last-first+1}
+            position = last+1
+        end
+    end
+    local nextRun, matches = {}, {}
+    for index=#markers,1,-1 do
+        local length = markers[index].length
+        matches[index] = nextRun[length]
+        nextRun[length] = index
+    end
+    local output, index = {}, 1
+    position = 1
+    while index <= #markers do
+        local closing = matches[index]
+        if closing then
+            local first, last = markers[index].first, markers[closing].last
+            output[#output+1] = T.MapText(text:sub(position,first-1),transform)
+            output[#output+1] = text:sub(first,last)
+            position, index = last+1, closing+1
+        else
+            index = index+1
+        end
+    end
+    output[#output+1] = T.MapText(text:sub(position),transform)
     return table.concat(output)
 end
 

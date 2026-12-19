@@ -239,5 +239,67 @@ test('disabled addon blocks both pet and mount speech commands',function()
     eq(#M.wire,sent); eq(#T.History,history)
     M.pet=nil; M.mount=nil
 end)
+test('stutter leaves the reported roleplay action unchanged',function()
+    local s=reset(); s.Affect='Stutter'; s.AffectFrequency=100
+    eq(T:Style('*she looks around wildly*'),'*she looks around wildly*')
+    eq(T:Style('Hello friend *she looks around wildly*'), 'Hello f-friend *she looks around wildly*')
+end)
+test('multiple and double-star actions preserve markup and Unicode',function()
+    local s=reset(); s.Affect='Stutter'; s.AffectFrequency=100
+    local action='**Zażółć |cffaabbcclooks|r around |Hitem:42|h[Star * Sword]|h**'
+    eq(T:Style(action..' Hello friend *she smiles*'),action..' Hello f-friend *she smiles*')
+end)
+test('stars inside links do not delimit action text',function()
+    local s=reset(); s.Affect='Stutter'; s.AffectFrequency=100
+    local link='|Hitem:42|h[*Sword*]|h'
+    eq(T:Style('Hello '..link..' friend'), 'Hello '..link..' f-friend')
+    eq(T:Style('*she holds '..link..' still* Hello friend'), '*she holds '..link..' still* Hello f-friend')
+end)
+test('unmatched stars retain normal speech processing',function()
+    local s=reset(); s.Affect='Stutter'; s.AffectFrequency=100
+    eq(T:Style('Hello *friend'), 'Hello *friend')
+    eq(T:Style('*Hello friend'), '*Hello f-friend')
+    eq(T:Style('Hello friend*'), 'Hello f-friend*')
+end)
+test('dialects and roleplay filters skip action descriptions',function()
+    local s=reset(); local dialect,filter='Action test dialect','Action test filter'
+    T.Dialect[dialect]={filters={{friend='pal'}}}
+    T.Filter[filter]={filters={{Hello='Greetings'}}}
+    s.Dialect=dialect; s.Filter=filter
+    local ok,err=pcall(function()
+        eq(T:Style('Hello friend *Hello friend*'), 'Greetings pal *Hello friend*')
+    end)
+    T.Dialect[dialect]=nil; T.Filter[filter]=nil
+    if not ok then error(err) end
+end)
+test('custom language and partial understanding preserve actions',function()
+    local s=reset(); T:SetLanguage('Draconic')
+    local action='*she looks around wildly*'
+    local text='Hello friend '..action
+    local wire,id,language,human=T:PrepareMessage(text,'SAY')
+    eq(id,7); eq(language,'Draconic'); eq(human,text)
+    eq(wire,'[Draconic] '..T:TranslateWord('Hello friend ','Draconic')..action)
+    for _,fluency in ipairs({0,50,100}) do
+        local result=T:Understand(text,'Draconic',fluency)
+        eq(result:sub(-#action),action)
+    end
+end)
+test('native-language pre-send preserves actions and still styles spoken words',function()
+    local s=reset(); s.Affect='Stutter'; s.AffectFrequency=100; T:SetLanguage('Darnassian')
+    local box=CreateFrame('EditBox'); box:SetText('Hello friend *she looks around wildly*')
+    T:PreSend(box)
+    eq(box:GetText(),'Hello f-friend *she looks around wildly*'); eq(box.languageID,2)
+    eq(T.History[1].human,box:GetText())
+end)
+test('incoming roleplay filters preserve action descriptions',function()
+    local s=reset(); local filter='Incoming action test'
+    T.Filter[filter]={filters={{friend='pal'}}}; s.Filter=filter
+    local ok,err=pcall(function()
+        local filtered,text=T:Receive(DEFAULT_CHAT_FRAME,'CHAT_MSG_SAY','Hello friend *she greets her friend*','Peer','Common')
+        eq(filtered,false); eq(text,'Hello pal *she greets her friend*')
+    end)
+    T.Filter[filter]=nil
+    if not ok then error(err) end
+end)
 reset()
 end

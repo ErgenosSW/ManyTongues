@@ -75,22 +75,24 @@ for seed=1,20 do
     local expected={}
     for i=1,8 do
         for _,speaker in ipairs({alice,bob}) do
-            local human='Case '..seed..' '..speaker.name..' '..i..': '..string.rep('a',180)
+            local action=' *she looks around wildly*'
+            local human='Case '..seed..' '..speaker.name..' '..i..': '..string.rep('a',180)..action
             local box=speaker.env.CreateFrame('EditBox'); box:SetText(human)
             local presend=speaker.env.Mock.events['ChatFrame.OnEditBoxPreSendText']; presend[1](presend[2],box)
             local wire=box:GetText(); assert(wire:find('[Draconic]',1,true),'Speech did not transform')
+            assert(wire:find(action,1,true),'Custom language changed the action description')
             local receive=reader.env.Mock.events.CHAT_MSG_SAY
             receive(reader.env.DEFAULT_CHAT_FRAME,'CHAT_MSG_SAY',wire,speaker.name,'Common',nil,nil,nil,nil,nil,nil,nil,i*2+(speaker==alice and 0 or 1))
             expected[human]=true
         end
     end
-    advance(clients,8)
+    advance(clients,9)
     local requests=packets(reader); assert(#requests==16,'Request count: '..#requests)
     while #requests>0 do
         local group=table.remove(requests,random(#requests))
         deliver(group,byName[group.target]); totalPackets=totalPackets+#group.parts
     end
-    advance(clients,8)
+    advance(clients,9)
     local replies={}
     for _,speaker in ipairs({alice,bob}) do
         for _,group in ipairs(packets(speaker)) do

@@ -72,7 +72,7 @@ end
 
 function T:Understand(message, language, fluency)
     fluency = self.Number(fluency, 0, 0, 100)
-    return self.MapText(message, function(text)
+    return self.MapSpeech(message, function(text)
         return (text:gsub(wordPattern, function(word)
             if fluency >= 100 or (fluency > 0 and math.fmod(self.Hash(word:lower()), 100) < fluency) then return word end
             return self:TranslateWord(word, language)
@@ -82,7 +82,7 @@ end
 
 function T:Style(message)
     local settings = self.Settings.Character
-    return self.MapText(message, function(text)
+    return self.MapSpeech(message, function(text)
         -- Parenthesized out-of-character messages remain readable.
         if message:match("^%s*%(") then return text end
         local filter = self.Filter[settings.Filter] or {}
@@ -170,7 +170,7 @@ function T:PrepareMessage(message, channel)
     local languageID = native[language]
     local wire = human
     if not languageID then
-        wire = "[" .. language .. "] " .. self.MapText(human, function(text) return self:TranslateWord(text, language) end)
+        wire = "[" .. language .. "] " .. self.MapSpeech(human, function(text) return self:TranslateWord(text, language) end)
         languageID = select(2, GetDefaultLanguage("player"))
     end
     return wire, languageID, language, human

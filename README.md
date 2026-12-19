@@ -4,11 +4,11 @@
 
 A little more character in your chat.
 
-ManyTongues is a roleplay addon for **WoW Retail 12.1.5 and WoW Forever 1.60.1**. Speak different languages, add dialects and speech effects, and choose how much your character understands - all through a rebuilt settings window.
+ManyTongues is a roleplay addon for **WoW Retail 12.1.7 and WoW Forever 1.60.1**. Speak different languages, add dialects and speech effects, and choose how much your character understands - all through a rebuilt settings window.
 
 ## Install
 
-1. Download `ManyTongues-1.2.1.zip` from the [latest release](https://github.com/ErgenosSW/ManyTongues/releases/latest) and extract it.
+1. Download `ManyTongues-1.2.2.zip` from the [latest release](https://github.com/ErgenosSW/ManyTongues/releases/latest) and extract it.
 2. Put the extracted **Tongues** folder in `_forever_/Interface/AddOns/` for Forever, or `_retail_/Interface/AddOns/` for Retail. The same ZIP supports both clients.
 3. Enable **ManyTongues** in the addon list and type `/manytongues` in game.
 
@@ -65,6 +65,12 @@ Settings save automatically. You can also open them from **Settings â†’ AddOns â
 | `/manytongues reset` | Bring the windows back if you lose them |
 | `/manytongues help` | Show more commands |
 
+## Action descriptions
+
+Text between matching asterisks, such as `*she looks around wildly*` or `**she smiles**`, is left unchanged by ManyTongues. Speech effects, dialects, roleplay filters and language substitutions apply only to the spoken text outside those descriptions. Several action descriptions can appear in the same message, including descriptions containing links or color markup.
+
+An unmatched asterisk is treated as ordinary text. This protection applies to the addon's processing; the game's own language and communication restrictions still apply.
+
 ## A few things to know
 
 Automatic translations need another compatible ManyTongues user, and fast conversations can sometimes produce missed or mismatched translations. Your original chat stays visible.
@@ -85,19 +91,19 @@ Run `python3 tests/check.py` with Python 3.9+ and Lua 5.1 installed. The full su
 
 ## Retail compatibility
 
-Target: Retail **12.1.5 / Interface 120105**, installed build **70575**.
-The chat integration was compared with the Blizzard UI source mirror at
-[`15881d522c44cd106d3d8660106ec9f9d2f44167`](https://github.com/Gethe/wow-ui-source/tree/15881d522c44cd106d3d8660106ec9f9d2f44167),
-identified there as `12.1.5 (70575)`, on 2026-10-25. The pre-send editbox
-implementation is unchanged from the previous 12.1.0 reference; the chat API
-documentation differs only in whitespace. No chat-processing rewrite is needed.
-Local simulation checks pass; the in-game acceptance checks remain pending.
+Target: Retail **12.1.7 / Interface 120107**, local installed build **71423**
+(observed 2026-12-19). The shared package and Retail simulation profile target this
+interface. Chat integration continues to use the existing pre-send callback and
+modern chat APIs. In-client acceptance checks for 12.1.7 remain pending.
+
+Historical API reference: Retail 12.1.5 (70575), inspected on 2026-10-25 at
+[`15881d522c44cd106d3d8660106ec9f9d2f44167`](https://github.com/Gethe/wow-ui-source/tree/15881d522c44cd106d3d8660106ec9f9d2f44167).
 
 
 ## Forever compatibility
 
-Target: **WoW Forever 1.60.1 / Interface 16001**, installed build **71037**.
-The shared manifest declares both `120105` and `16001`. Runtime interface
+Target: **WoW Forever 1.60.1 / Interface 16001**, local installed build **71427** (observed 2026-12-19).
+The shared manifest declares both `120107` and `16001`. Runtime interface
 reporting uses `GetBuildInfo()` instead of a hardcoded Retail number.
 
 API reference inspected on 2026-11-22: Blizzard UI source mirror, Forever commit

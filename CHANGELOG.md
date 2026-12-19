@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.2 - 2026-12-19
+
+- Preserve balanced asterisk-delimited action descriptions during speech effects, dialects, roleplay filters and language substitutions. This fixes Stutter changing text such as *she looks around wildly*.
+- Preserve multiple actions and matching multi-asterisk delimiters, including actions spanning color markup or containing hyperlinks. Unmatched delimiters remain ordinary text.
+- Target Retail 12.1.7 (Interface 120107, local build 71423) while retaining Forever 1.60.1 (16001, local build 71427).
+- Add eight regression cases and exercise action preservation in the isolated translation transport scenarios.
+- In-game validation remains pending; simulated client profiles do not establish native UI or server behavior.
+
 ## 1.2.1 - 2026-11-24
 
 - Respect the master Enable setting for /ps, /petspeak, /ms and /mountspeak; disabled pet/mount commands no longer send chat or add translation history.

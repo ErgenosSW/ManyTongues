@@ -241,7 +241,7 @@ function T:Receive(frame, event, message, sender, language, ...)
     local transformed = self:Understand(message, resolved, fluency)
     if self.Settings.Character.Filter ~= self.NONE then
         local filter = self.Filter[self.Settings.Character.Filter] or {}
-        transformed = self.MapText(transformed, function(text)
+        transformed = self.MapSpeech(transformed, function(text)
             return self:ApplyEffect(self:Substitute(text, filter.filters), filter.affects)
         end)
     end

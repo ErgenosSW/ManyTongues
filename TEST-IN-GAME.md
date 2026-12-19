@@ -1,10 +1,10 @@
 # Retail and Forever acceptance checks — not yet executed in WoW
 
-Targets: Forever 1.60.1 / build 71037 / Interface 16001 and Retail 12.1.5 / build 70575 / Interface 120105. Run the checklist independently in each client. Record the result of `/dump GetBuildInfo()` when testing on another live build. A manifest version alone does not establish API compatibility.
+Targets: Forever 1.60.1 / build 71427 / Interface 16001 and Retail 12.1.7 / build 71423 / Interface 120107. Run the checklist independently in each client. Record the result of `/dump GetBuildInfo()` when testing on another live build. A manifest version alone does not establish API compatibility.
 
 Enable Lua error reporting with `/console scriptErrors 1`, then `/reload`. Use two characters with ManyTongues for translation checks. Tests should first use the default Blizzard chat and ManyTongues alone, then the normal addon set.
 
-0. **Client selection:** install the same package into `_forever_/Interface/AddOns/Tongues` or `_retail_/Interface/AddOns/Tongues`. Confirm the addon loads without enabling out-of-date addons. `/dump ManyTongues.Version, ManyTongues.TargetInterface` should show `1.2.1` and `16001` in Forever, or `120105` in Retail.
+0. **Client selection:** install the same package into `_forever_/Interface/AddOns/Tongues` or `_retail_/Interface/AddOns/Tongues`. Confirm the addon loads without enabling out-of-date addons. `/dump ManyTongues.Version, ManyTongues.TargetInterface` should show `1.2.2` and `16001` in Forever, or `120107` in Retail.
 1. **Startup:** log in with no saved ManyTongues settings; no Lua error; native languages initialize; `/manytongues` and Settings → AddOns → ManyTongues both open the window.
 2. **Migration:** repeat with a copy of old SavedVariables. Verify language, fluencies, effect, recipients and positions; change values, `/reload`, confirm persistence.
 3. **GUI:** click each tab; scroll every long page; search/select languages and dialects; drag both windows; move sliders to 0/100; add/remove translators; hide/show the floating button; close/reopen with Escape; reset positions; repeat at low resolution and different UI scales. Preview must send no message.
@@ -31,3 +31,9 @@ For any failure, save the full Lua error (including stack), the reproduction ste
 
 17. **Disabled animal speech:** turn off Enable ManyTongues while in IC, then run /ps and /ms with an active pet/mount. Confirm a local explanation appears and no emote is sent. Enable the addon again and confirm both commands work normally. Repeat in OOC and under chat restrictions.
 18. **Learning retry:** with two compatible clients, set fluency below 100 and enable gradual learning. If outgoing addon communication is temporarily blocked, the failed attempt must not consume the 20-second learning-request cooldown. Confirm a new eligible message can request learning once communication is available again. Normal cooldown and one-reply consumption must still apply.
+
+## 1.2.2 action descriptions and Retail 12.1.7 (pending in the actual clients)
+
+19. **Stutter and actions:** set Stutter to 100%, select a native language and send `Hello friend *she looks around wildly*`. Only the spoken words may stutter. Repeat with action-only text, several `*actions*`, `**double-star actions**`, color codes and a linked item inside an action. Unmatched asterisks retain ordinary speech processing.
+20. **Custom language and receiving:** repeat with an addon language such as Draconic and a compatible second client. Confirm action descriptions remain readable both in the original message and readable translations, including partial fluency and enabled roleplay filters. This does not change server-side scrambling of native game languages.
+21. **Current clients:** on Retail 12.1.7 and Forever 1.60.1, confirm loading without an out-of-date warning, /manytongues, IC/OOC, favorites and /manytongues doctor. Record /dump GetBuildInfo() and any Lua errors.
